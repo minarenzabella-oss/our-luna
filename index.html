@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Our Luna — A quiet, scroll-driven 3D lunar observatory and love letter under one shared sky.">
+    <meta name="theme-color" content="#05070d">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Our Luna — Under the Same Sky">
+    <meta property="og:description" content="A quiet, scroll-driven 3D lunar observatory and love letter under one shared sky.">
+    <meta property="og:type" content="website">
+
+    <title>Our Luna — Under the Same Sky</title>
+
+    <!-- Inline SVG moon-glyph favicon fallback (updated dynamically by JS) -->
+    <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2305070d'/%3E%3Cpath d='M18.5 7.2a9 9 0 1 0 6.3 15.3 7.4 7.4 0 0 1-6.3-15.3z' fill='%23efe9dc'/%3E%3C/svg%3E">
+
+    <!-- Preconnect & Google Fonts: Instrument Serif, IBM Plex Mono, Homemade Apple -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Pinned Three.js r160 Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to story</a>
+
+    <!-- Loader Curtain -->
+    <div id="page-loader" class="page-loader" role="status" aria-live="polite" aria-label="Loading lunar observatory">
+        <div class="loader-inner">
+            <svg class="loader-moon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="rgba(239,233,220,0.22)" stroke-width="1"/>
+                <path id="loader-phase-path" d="M24 6 A18 18 0 1 1 24 42 A10 18 0 1 0 24 6 Z" fill="#efe9dc"/>
+            </svg>
+            <span class="loader-caption">Aligning tonight's sky</span>
+        </div>
+    </div>
+
+    <!-- Custom Desktop Cursor Ring -->
+    <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+
+    <!-- Fixed 3D Moon & Starfield Stage (Layer 1) -->
+    <div id="moon-stage">
+        <div id="moon-halo" class="moon-halo" aria-hidden="true"></div>
+        <canvas id="moon-canvas" role="img" aria-label="Interactive 3D model of Earth's Moon showing its current lunar phase"></canvas>
+        <!-- Beat 3 Lunar Feature Annotations -->
+        <div id="lunar-annotations" class="lunar-annotations" aria-hidden="true"></div>
+    </div>
+
+    <!-- Merged Vignette + Film Grain Overlay (Layer 2) -->
+    <div class="atmosphere-overlay" aria-hidden="true"></div>
+
+    <!-- Thin Scroll Progress + Side Navigation Dots -->
+    <div class="scroll-progress" aria-hidden="true">
+        <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+    </div>
+
+    <nav class="section-dots" aria-label="Story beats">
+        <a href="#beat-arrival" class="dot-link is-active" data-section="beat-arrival" aria-label="01 Arrival">
+            <span class="dot-label">01 Arrival</span>
+            <span class="dot-pip" aria-hidden="true"></span>
+        </a>
+        <a href="#beat-luna" class="dot-link" data-section="beat-luna" aria-label="02 Our Luna">
+            <span class="dot-label">02 Our Luna</span>
+            <span class="dot-pip" aria-hidden="true"></span>
+        </a>
+        <a href="#beat-cycles" class="dot-link" data-section="beat-cycles" aria-label="03 Cycles of Light">
+            <span class="dot-label">03 Cycles</span>
+            <span class="dot-pip" aria-hidden="true"></span>
+        </a>
+        <a href="#beat-night" class="dot-link" data-section="beat-night" aria-label="04 The Night That Mattered">
+            <span class="dot-label">04 That Night</span>
+            <span class="dot-pip" aria-hidden="true"></span>
+        </a>
+        <a href="#beat-love" class="dot-link" data-section="beat-love" aria-label="05 Our Sign of Love">
+            <span class="dot-label">05 Our Sign</span>
+            <span class="dot-pip" aria-hidden="true"></span>
+        </a>
+    </nav>
+
+    <!-- 5-Beat Editorial Narrative -->
+    <main id="main-content" class="content-layer">
+        <!-- Beat 1: Arrival -->
+        <section id="beat-arrival" class="story-beat beat-arrival" aria-labelledby="title-arrival">
+            <div class="grid-container">
+                <div class="col-span-5 col-right editorial-block reveal-group">
+                    <div class="beat-meta">
+                        <span class="beat-counter">01 / 05</span>
+                        <span class="hairline" aria-hidden="true"></span>
+                        <span class="beat-kicker">Shared Sky</span>
+                    </div>
+                    <h1 id="title-arrival" class="display-title reveal-lines">Our Luna</h1>
+                    <p class="arrival-cue reveal-lines">Scroll gently to trace the light we share tonight.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beat 2: Our Luna (Original Intro Copy + Glass Phase Readout) -->
+        <section id="beat-luna" class="story-beat beat-luna" aria-labelledby="title-luna">
+            <div class="grid-container">
+                <div class="col-span-5 col-right editorial-block reveal-group">
+                    <div class="beat-meta">
+                        <span class="beat-counter">02 / 05</span>
+                        <span class="hairline" aria-hidden="true"></span>
+                        <span class="beat-kicker">Celestial Anchor</span>
+                    </div>
+                    <h2 id="title-luna" class="section-title reveal-lines">Stillness in Orbit</h2>
+                    <p class="editorial-body reveal-lines">
+                        In a world overflowing with noise and urgency, pause and look up. A moment of stillness suspended in the endless dark.
+                    </p>
+                    <div class="phase-readout" aria-live="polite">
+                        <div class="phase-readout-row">
+                            <span class="mono-label">Tonight's Phase</span>
+                            <span id="moon-phase" class="phase-value">Calculating…</span>
+                        </div>
+                        <div id="moon-countdown" class="phase-countdown">
+                            Calculating next syzygy…
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beat 3: Cycles of Light -->
+        <section id="beat-cycles" class="story-beat beat-cycles" aria-labelledby="title-cycles">
+            <div class="grid-container">
+                <div class="col-span-5 col-left editorial-block reveal-group">
+                    <div class="beat-meta">
+                        <span class="beat-counter">03 / 05</span>
+                        <span class="hairline" aria-hidden="true"></span>
+                        <span class="beat-kicker">The Endless Rhythm</span>
+                    </div>
+                    <h2 id="title-cycles" class="section-title reveal-lines">Cycles of Light</h2>
+                    <p class="editorial-body reveal-lines">
+                        Like the human heart, Luna waxes and wanes through deep shadows and radiant illumination. It never truly vanishes; it merely turns away, waiting for its time to shine once more.
+                    </p>
+                    <p class="editorial-note reveal-lines">
+                        Hold and drag the moon to explore its near-side maria and craters. As you scroll through this chapter, watch the terminator sweep across a full lunar month.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beat 4: The Night That Mattered -->
+        <section id="beat-night" class="story-beat beat-night" aria-labelledby="title-night">
+            <div class="grid-container">
+                <div class="col-span-5 col-right editorial-block reveal-group">
+                    <div class="beat-meta">
+                        <span class="beat-counter">04 / 05</span>
+                        <span class="hairline" aria-hidden="true"></span>
+                        <span class="beat-kicker">Archive of Light</span>
+                    </div>
+                    <h2 id="title-night" class="section-title reveal-lines">The Night That Mattered</h2>
+                    <p id="personal-dedication" class="personal-dedication" hidden></p>
+                    <p class="editorial-body reveal-lines">
+                        Every memory carries its own sky. Choose a night — an anniversary, a first hello, a quiet mile apart — and see how the moon shone above us both.
+                    </p>
+                    <div class="date-control">
+                        <label for="memory-date" class="mono-label">Select a night</label>
+                        <input type="date" id="memory-date" class="date-input" aria-describedby="memory-phase-output">
+                        <div id="memory-phase-output" class="memory-phase-output" aria-live="polite">
+                            <span id="memory-phase-name" class="memory-phase-name">—</span>
+                            <span id="memory-phase-illum" class="memory-phase-illum">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beat 5: Our Sign of Love -->
+        <section id="beat-love" class="story-beat beat-love" aria-labelledby="title-love">
+            <div class="grid-container">
+                <div class="col-span-6 col-center editorial-block editorial-block--center reveal-group">
+                    <div class="beat-meta beat-meta--center">
+                        <span class="beat-counter">05 / 05</span>
+                        <span class="hairline" aria-hidden="true"></span>
+                        <span class="beat-kicker">A Silent Promise</span>
+                    </div>
+                    <h2 id="title-love" class="section-title reveal-lines">Our Sign of Love</h2>
+                    <blockquote class="editorial-quote reveal-lines">
+                        "Whenever you gaze into the night sky, remember: this moon is our shared reflection. A quiet reminder that no matter the distance between us, we are always looking at the exact same light."
+                    </blockquote>
+                    <p id="closing-signature" class="closing-signature">Always yours, under one sky</p>
+                    <p id="closing-dateline" class="closing-dateline">Written under a —</p>
+                    <div class="closing-tags">
+                        <span>Under the same sky</span>
+                        <span class="tag-dot" aria-hidden="true"></span>
+                        <span>Forever connected</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <noscript>
+        <div class="noscript-banner">
+            <p>Our Luna uses WebGL and JavaScript to render the live 3D moon. Enable JavaScript to explore the interactive sky.</p>
+        </div>
+    </noscript>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

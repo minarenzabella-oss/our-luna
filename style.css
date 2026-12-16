@@ -1,0 +1,864 @@
+/* ==========================================================================
+   Our Luna — Observatory Editorial Stylesheet
+   Motion Spec:
+     Easings: --ease-enter cubic-bezier(0.16, 1, 0.3, 1)
+              --ease-move  cubic-bezier(0.65, 0, 0.35, 1)
+     Durations: --dur-micro 200ms | --dur-ui 600ms | --dur-hero 1100ms
+   ========================================================================== */
+
+:root {
+    /* Color Tokens */
+    --sky-0: #05070d;
+    --sky-1: #0b1020;
+    --sky-current: #0b1020;
+    --ivory: #efe9dc;
+    --ivory-dim: #b9b5ab;
+    --gold: #d9c08f;
+    --earthshine: #5a6f9a;
+
+    /* Derived Tints */
+    --hairline: rgba(239, 233, 220, 0.14);
+    --glass-bg: rgba(11, 16, 32, 0.56);
+    --glass-border: rgba(239, 233, 220, 0.16);
+    --gold-soft: rgba(217, 192, 143, 0.16);
+
+    /* Typography */
+    --font-display: 'Instrument Serif', 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-hand: 'Homemade Apple', 'Reenie Beanie', cursive;
+
+    /* Spacing Scale (4 / 8 / 16 / 24 / 40 / 64 / 96) */
+    --s-4: 0.25rem;
+    --s-8: 0.5rem;
+    --s-16: 1rem;
+    --s-24: 1.5rem;
+    --s-40: 2.5rem;
+    --s-64: 4rem;
+    --s-96: 6rem;
+
+    /* Single Radius Token */
+    --radius: 12px;
+
+    /* Motion Spec */
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-micro: 200ms;
+    --dur-ui: 600ms;
+    --dur-hero: 1100ms;
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    background-color: var(--sky-0);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse 90% 70% at 50% 35%, var(--sky-current) 0%, var(--sky-0) 78%);
+    color: var(--ivory);
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-x: hidden;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+    background: var(--gold-soft);
+    color: var(--ivory);
+}
+
+/* Skip Link */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: var(--s-24);
+    z-index: 100;
+    padding: var(--s-8) var(--s-16);
+    border-radius: var(--radius);
+    background: var(--sky-1);
+    color: var(--ivory);
+    border: 1px solid var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    transition: top var(--dur-micro) var(--ease-enter);
+}
+
+.skip-link:focus {
+    top: var(--s-16);
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Loader Curtain (Minimum ~900ms, Phase-Cycling Moon + Clip-Path Wipe)
+   ========================================================================== */
+
+.page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 45%, var(--sky-1) 0%, var(--sky-0) 80%);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path var(--dur-hero) var(--ease-move), opacity var(--dur-ui) var(--ease-enter);
+}
+
+.page-loader.is-dismissed {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-16);
+}
+
+.loader-moon {
+    display: block;
+}
+
+.loader-caption {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+}
+
+/* ==========================================================================
+   Custom Desktop Cursor Ring
+   ========================================================================== */
+
+.cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(239, 233, 220, 0.42);
+    pointer-events: none;
+    z-index: 80;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    transition:
+        opacity var(--dur-micro) var(--ease-enter),
+        transform var(--dur-micro) var(--ease-enter),
+        border-color var(--dur-micro) var(--ease-enter);
+}
+
+.cursor-ring.is-visible {
+    opacity: 1;
+}
+
+.cursor-ring.is-interactive {
+    transform: translate3d(-50%, -50%, 0) scale(1.45);
+    border-color: var(--gold);
+}
+
+.cursor-ring.is-hidden {
+    opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .cursor-ring {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Fixed Stage (Layer 1) + Merged Vignette/Grain Overlay (Layer 2)
+   ========================================================================== */
+
+#moon-stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: auto;
+}
+
+.moon-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(240px, 40vw, 560px);
+    height: clamp(240px, 40vw, 560px);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--halo-opacity, 0.55);
+    background: radial-gradient(
+        circle,
+        rgba(239, 233, 220, 0.14) 0%,
+        rgba(90, 111, 154, 0.08) 38%,
+        rgba(5, 7, 13, 0) 70%
+    );
+    filter: blur(22px);
+    transition: opacity var(--dur-hero) var(--ease-enter);
+}
+
+#moon-canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#moon-canvas:active {
+    cursor: grabbing;
+}
+
+/* Single merged vignette + subtle grain overlay (gentle dither prevents gradient banding) */
+.atmosphere-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 50% 48%, transparent 50%, rgba(5, 7, 13, 0.58) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
+    background-repeat: no-repeat, repeat;
+    background-size: 100% 100%, 180px 180px;
+}
+
+/* ==========================================================================
+   Beat 3 Lunar Feature Annotations
+   ========================================================================== */
+
+.lunar-annotations {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-enter);
+}
+
+.lunar-annotations.is-visible {
+    opacity: 1;
+}
+
+.lunar-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    transform: translate3d(0, 0, 0);
+    transition: opacity var(--dur-micro) var(--ease-enter);
+    will-change: transform, opacity;
+}
+
+.lunar-pin--flip {
+    flex-direction: row-reverse;
+}
+
+.lunar-pin--flip .lunar-pin-text {
+    text-align: right;
+}
+
+.lunar-pin-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ivory);
+    box-shadow: 0 0 8px rgba(239, 233, 220, 0.85), 0 0 2px #05070d;
+    flex-shrink: 0;
+}
+
+.lunar-pin-line {
+    width: 22px;
+    height: 1px;
+    background: rgba(239, 233, 220, 0.6);
+    box-shadow: 0 1px 3px rgba(5, 7, 13, 0.9);
+    flex-shrink: 0;
+}
+
+.lunar-pin-text {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(5, 7, 13, 0.58);
+    text-shadow: 0 1px 6px rgba(5, 7, 13, 0.95);
+}
+
+.lunar-pin--up {
+    margin-top: -14px;
+}
+
+.lunar-pin--down {
+    margin-top: 14px;
+}
+
+.lunar-pin-name {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--ivory);
+}
+
+.lunar-pin-coords {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    color: var(--ivory-dim);
+}
+
+/* ==========================================================================
+   Scroll Progress & Section Navigation Dots
+   ========================================================================== */
+
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 20;
+    pointer-events: none;
+    background: rgba(239, 233, 220, 0.06);
+}
+
+.scroll-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--earthshine), var(--ivory));
+}
+
+.section-dots {
+    position: fixed;
+    right: clamp(var(--s-8), 2vw, var(--s-24));
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    align-items: flex-end;
+}
+
+.dot-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-8);
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--s-8);
+    text-decoration: none;
+    color: var(--ivory-dim);
+    transition: color var(--dur-micro) var(--ease-enter), transform var(--dur-micro) var(--ease-enter);
+}
+
+.dot-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity var(--dur-micro) var(--ease-enter), transform var(--dur-micro) var(--ease-enter);
+    white-space: nowrap;
+}
+
+.dot-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid rgba(239, 233, 220, 0.36);
+    background: transparent;
+    transition:
+        transform var(--dur-micro) var(--ease-enter),
+        background-color var(--dur-micro) var(--ease-enter),
+        border-color var(--dur-micro) var(--ease-enter);
+}
+
+.dot-link:hover .dot-label,
+.dot-link:focus-visible .dot-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.dot-link:hover .dot-pip,
+.dot-link:focus-visible .dot-pip {
+    border-color: var(--gold);
+    transform: scale(1.25);
+}
+
+.dot-link.is-active .dot-pip {
+    background-color: var(--ivory);
+    border-color: var(--ivory);
+    transform: scale(1.25);
+}
+
+.dot-link:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+}
+
+/* ==========================================================================
+   12-Column Editorial Grid & Story Beats
+   ========================================================================== */
+
+.content-layer {
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    padding: 0 clamp(var(--s-24), 5vw, var(--s-96));
+}
+
+.story-beat {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: var(--s-96) 0;
+}
+
+.beat-cycles {
+    min-height: 145svh;
+}
+
+.beat-love {
+    align-items: flex-end;
+    padding-top: 34svh;
+    padding-bottom: var(--s-40);
+}
+
+.grid-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-24);
+}
+
+.editorial-block {
+    pointer-events: auto;
+    position: relative;
+}
+
+.col-span-5.col-right {
+    grid-column: 8 / span 5;
+}
+
+.col-span-5.col-left {
+    grid-column: 1 / span 5;
+}
+
+.col-span-6.col-center {
+    grid-column: 4 / span 6;
+    text-align: center;
+}
+
+/* Meta Counter + Hairline Rule */
+.beat-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-16);
+    margin-bottom: var(--s-24);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+}
+
+.beat-meta--center {
+    justify-content: center;
+}
+
+.beat-counter {
+    color: var(--gold);
+}
+
+.hairline {
+    flex: 1;
+    max-width: 72px;
+    height: 1px;
+    background: var(--hairline);
+}
+
+.beat-kicker {
+    color: var(--ivory-dim);
+}
+
+/* Typography */
+.display-title,
+.section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--ivory);
+    margin: 0 0 var(--s-24) 0;
+    letter-spacing: -0.025em;
+}
+
+.display-title {
+    font-size: clamp(3.5rem, 9vw, 8.2rem);
+    line-height: 0.94;
+}
+
+.section-title {
+    font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+    line-height: 1.02;
+}
+
+.arrival-cue {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    margin: 0;
+}
+
+.editorial-body {
+    margin: 0 0 var(--s-24) 0;
+    font-size: clamp(1.22rem, 1.55vw, 1.48rem);
+    line-height: 1.65;
+    color: var(--ivory);
+    max-width: 58ch;
+}
+
+.editorial-note {
+    margin: 0;
+    padding-top: var(--s-16);
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: var(--ivory-dim);
+    max-width: 54ch;
+}
+
+.mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+}
+
+/* Single Glass Element: Live Phase Readout (Beat 2) */
+.phase-readout {
+    margin-top: var(--s-40);
+    padding: var(--s-16) var(--s-24);
+    border-radius: var(--radius);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    max-width: 44ch;
+}
+
+.phase-readout-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-8) var(--s-16);
+}
+
+.phase-value {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--ivory);
+}
+
+.phase-countdown {
+    margin-top: var(--s-8);
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--earthshine);
+}
+
+/* Beat 4: Interactive Date Picker */
+.personal-dedication {
+    margin: 0 0 var(--s-16) 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory);
+}
+
+.date-control {
+    margin-top: var(--s-24);
+    padding-top: var(--s-24);
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-16);
+    max-width: 36ch;
+}
+
+.date-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--s-8) var(--s-16);
+    border-radius: var(--radius);
+    background: rgba(11, 16, 32, 0.72);
+    border: 1px solid var(--hairline);
+    color: var(--ivory);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color-scheme: dark;
+    transition: border-color var(--dur-micro) var(--ease-enter);
+}
+
+.date-input:hover {
+    border-color: rgba(239, 233, 220, 0.35);
+}
+
+.date-input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-color: var(--gold);
+}
+
+.memory-phase-output {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-16);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ivory);
+}
+
+.memory-phase-illum {
+    color: var(--ivory-dim);
+}
+
+/* Beat 5: Closing Quote & Handwritten Signature */
+.editorial-quote {
+    margin: 0 auto var(--s-24) auto;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.38rem, 2.35vw, 2.05rem);
+    line-height: 1.48;
+    color: var(--ivory);
+    max-width: 46ch;
+}
+
+.closing-signature {
+    margin: 0 0 var(--s-16) 0;
+    font-family: var(--font-hand);
+    font-size: clamp(1.2rem, 1.85vw, 1.55rem);
+    color: var(--gold);
+    line-height: 1.55;
+}
+
+.closing-dateline {
+    margin: 0 0 var(--s-16) 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+}
+
+.closing-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-16);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--earthshine);
+}
+
+.tag-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--earthshine);
+}
+
+/* ==========================================================================
+   Masked Line-by-Line Reveal Helper Styles
+   ========================================================================== */
+
+.reveal-line-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.1em;
+    margin-block: -0.1em;
+}
+
+.reveal-line-inner {
+    display: block;
+    opacity: 0;
+    transform: translateY(105%);
+    transition:
+        transform var(--dur-ui) var(--ease-enter),
+        opacity var(--dur-ui) var(--ease-enter);
+    transition-delay: var(--line-delay, 0ms);
+}
+
+.reveal-group.is-visible .reveal-line-inner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Noscript */
+.noscript-banner {
+    position: fixed;
+    bottom: var(--s-24);
+    left: var(--s-24);
+    right: var(--s-24);
+    z-index: 95;
+    padding: var(--s-16) var(--s-24);
+    border-radius: var(--radius);
+    background: var(--sky-1);
+    border: 1px solid var(--gold);
+    color: var(--ivory);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+/* ==========================================================================
+   Mobile & Tablet Responsive Layout (<= 900px)
+   ========================================================================== */
+
+@media (max-width: 900px) {
+    .content-layer {
+        padding: 0 var(--s-40) 0 var(--s-24);
+    }
+
+    .story-beat {
+        align-items: flex-end;
+        padding-top: 46svh;
+        padding-bottom: var(--s-40);
+    }
+
+    .beat-cycles {
+        min-height: 120svh;
+    }
+
+    .beat-love {
+        align-items: flex-end;
+        padding-top: 32svh;
+        padding-bottom: var(--s-40);
+    }
+
+    .beat-love .editorial-quote {
+        font-size: clamp(1.18rem, 3.6vw, 1.55rem);
+        line-height: 1.45;
+    }
+
+    .lunar-pin {
+        gap: var(--s-4);
+    }
+
+    .lunar-pin-line {
+        width: 10px;
+    }
+
+    .lunar-pin-text {
+        padding: 1px 4px;
+    }
+
+    .lunar-pin-name {
+        font-size: 0.6rem;
+    }
+
+    .lunar-pin-coords {
+        font-size: 0.54rem;
+    }
+
+    .grid-container {
+        grid-template-columns: 1fr;
+    }
+
+    .col-span-5.col-right,
+    .col-span-5.col-left,
+    .col-span-6.col-center {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    .col-span-6.col-center {
+        text-align: center;
+    }
+
+    .editorial-block {
+        background: linear-gradient(180deg, rgba(5, 7, 13, 0) 0%, rgba(5, 7, 13, 0.72) 18%, rgba(5, 7, 13, 0.86) 100%);
+        padding: var(--s-24) var(--s-16);
+        border-radius: var(--radius);
+    }
+
+    .section-dots {
+        right: 2px;
+        gap: 0;
+    }
+
+    .dot-label {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .page-loader {
+        transition: opacity var(--dur-micro) linear;
+    }
+
+    .reveal-line-inner {
+        opacity: 1;
+        transform: none;
+        transition: opacity var(--dur-micro) linear;
+    }
+
+    .cursor-ring,
+    .lunar-annotations {
+        transition: none;
+    }
+}
